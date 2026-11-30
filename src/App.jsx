@@ -1,5 +1,10 @@
 import { useState } from "react";
 import "./App.css";
+import { Routes, Route, Navigate } from "react-router";
+
+import CourseListPage from "./pages/courses/CourseListPage";
+import CourseDetailsPage from "./pages/courses/CourseDetailsPage";
+import CreateCoursePage from "./pages/courses/CreateCoursePage";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -20,7 +25,7 @@ function App() {
   };
 
   const handleLogout = () => {
-    setSession(null); 
+    setSession(null);
   };
 
   // Render the appropriate view based on the authenticated user's role.
@@ -55,7 +60,41 @@ function App() {
         </button>
       )}
 
-      {content}
+      <Routes>
+        <Route path="/" element={content} />
+
+        <Route
+          path="/courses"
+          element={<CourseListPage />}
+        />
+
+        <Route
+          path="/courses/:id"
+          element={<CourseDetailsPage />}
+        />
+
+        <Route
+          path="*"
+          element={<main><h2>Page not found</h2></main>}
+        />
+        <Route
+  path="/courses/new"
+  element={
+    !session ? (
+      <Navigate to="/" replace />
+    ) : ["admin", "trainer"].includes(session.user.role) ? (
+      <CreateCoursePage
+        token={session.token}
+        onUnauthorized={handleLogout}
+      />
+    ) : (
+      <main>
+        <h2>Access denied</h2>
+      </main>
+    )
+  }
+/>
+      </Routes>
 
       <Footer />
     </>
