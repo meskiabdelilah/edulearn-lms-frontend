@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { createCourse } from "../../services/courseService";
+import CourseStatusActions from "../../components/CourseStatusActions";
 
 const CreateCoursePage = ({ token, onUnauthorized }) => {
   const [course, setCourse] = useState({
@@ -13,6 +14,7 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [createdCourse, setCreatedCourse] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -30,8 +32,17 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
     setSuccess(null);
 
     try {
-      await createCourse(course, token);
+        const result = await createCourse(course, token);
 
+        const newCourse =
+          result?.data?.course ??
+          result?.data ??
+          result?.course ??
+          result;
+
+        if (newCourse?._id) {
+          setCreatedCourse(newCourse);
+        }
       setSuccess("Course created successfully!");
 
       setCourse({
@@ -124,6 +135,21 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
             {loading ? "Creating..." : "Create Course"}
           </button>
         </form>
+              {createdCourse && (
+        <CourseStatusActions
+          key={createdCourse._id}
+          id={createdCourse._id}
+          token={token}
+          status={createdCourse.status ?? "draft"}
+          onUnauthorized={onUnauthorized}
+          onStatusChange={(status) =>
+            setCreatedCourse((prev) => ({
+              ...prev,
+              status,
+            }))
+          }
+        />
+      )}
       </div>
     </main>
   );
