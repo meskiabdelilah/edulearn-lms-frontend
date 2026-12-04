@@ -6,16 +6,12 @@ import axios from "axios";
 
     });
 
-    let authToken = null ;
 
-    export const setAuthToken = (token) => {
-        authToken = token ;
-    }
 
     axiosInstance.interceptors.request.use(
         (config) => {
-            if (authToken && !config.headers.has("Authorization")) {
-                config.headers["authorization"] = `Bearer ${authToken} `;
+            if (!config.headers.has("Authorization")) {
+                // config.headers["authorization"] = `Bearer ${authToken} `;
             }
 
             return config;

@@ -2,8 +2,6 @@ import axiosInstance from "../api/axiosInstance.js";
 
 export const getCourses = async () => {
   const response = await axiosInstance.get("/courses");
-  // console.log("response data:", response.data.data);
-  // console.log("is array:", Array.isArray(response.data.data));
    
   return response.data.data;
 

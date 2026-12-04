@@ -2,20 +2,25 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getCourseById } from "../../services/courseService";
+import CourseStatusActions from "../../components/CourseStatusActions";
 
-const CourseDetailsPage = ({ canEdit = false }) => {
+function CourseDetailsPage({
+  canEdit = false,
+  token,
+  onUnauthorized,
+}) {
   const { id } = useParams();
 
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
 
     const loadCourse = async () => {
       setLoading(true);
-      setError(null);
+      setError("");
       setCourse(null);
 
       try {
@@ -42,12 +47,15 @@ const CourseDetailsPage = ({ canEdit = false }) => {
     };
   }, [id]);
 
+  const handleStatusChange = (status) => {
+    setCourse((prev) => ({
+      ...prev,
+      status,
+    }));
+  };
+
   if (loading) {
-    return (
-      <main>
-        <p>Loading course...</p>
-      </main>
-    );
+    return <main>Loading course...</main>;
   }
 
   if (error) {
@@ -60,12 +68,7 @@ const CourseDetailsPage = ({ canEdit = false }) => {
   }
 
   if (!course) {
-    return (
-      <main>
-        <p>Course not found.</p>
-        <Link to="/courses">Back to courses</Link>
-      </main>
-    );
+    return <main>Course not found.</main>;
   }
 
   return (
@@ -73,21 +76,32 @@ const CourseDetailsPage = ({ canEdit = false }) => {
       <div className="course-details">
         <Link to="/courses">Back to courses</Link>
 
-        {canEdit && (
-          <p>
-            <Link to={`/courses/${id}/edit`}>
-              Edit Course
-            </Link>
-          </p>
-        )}
-
         <h2>{course.title}</h2>
         <p>{course.description}</p>
         <p>Category: {course.category}</p>
         <p>Level: {course.level}</p>
+
+        {canEdit && token && (
+          <>
+            {course.status === "published" && (
+              <Link to={`/courses/${id}/edit`}>
+                Edit Course
+              </Link>
+            )}
+
+            <CourseStatusActions
+              key={id}
+              id={id}
+              token={token}
+              status={course.status}
+              onStatusChange={handleStatusChange}
+              onUnauthorized={onUnauthorized}
+            />
+          </>
+        )}
       </div>
     </main>
   );
-};
+}
 
 export default CourseDetailsPage;

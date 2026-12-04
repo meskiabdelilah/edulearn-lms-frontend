@@ -51,7 +51,7 @@ const CourseListPage = () => {
         <p>No courses available.</p>
       ) : (
         <div className="course-list">
-          {courses.map((course) => (
+          { courses.map((course) => (
             <div key={course._id} className="course-card">
               <h3>{course.title}</h3>
               <p>{course.description}</p>
