@@ -154,16 +154,16 @@ function App() {
         />
 
         {/* Course details */}
-<Route
-  path="/courses/:id"
-  element={
-    <CourseDetailsPage
-      canEdit={canManageCourses}
-      token={session?.token}
-      onUnauthorized={handleLogout}
-    />
-  }
-/>
+        <Route
+          path="/courses/:id"
+          element={
+            <CourseDetailsPage
+              canEdit={canManageCourses}
+              token={session?.token}
+              onUnauthorized={handleLogout}
+            />
+          }
+        />
 
         {/* 404 */}
         <Route

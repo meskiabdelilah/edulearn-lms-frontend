@@ -3,14 +3,15 @@ import { useState } from "react";
 import { createCourse } from "../../services/courseService";
 import CourseStatusActions from "../../components/CourseStatusActions";
 
-const CreateCoursePage = ({ token, onUnauthorized }) => {
-  const [course, setCourse] = useState({
-    title: "",
-    description: "",
-    category: "",
-    level: "beginner",
-  });
+const INITIAL_COURSE = {
+  title: "",
+  description: "",
+  category: "",
+  level: "beginner",
+};
 
+const CreateCoursePage = ({ token, onUnauthorized }) => {
+  const [course, setCourse] = useState(INITIAL_COURSE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -27,30 +28,31 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setLoading(true);
     setError(null);
     setSuccess(null);
+    setCreatedCourse(null);
 
     try {
-        const result = await createCourse(course, token);
+      const result = await createCourse(course, token);
 
-        const newCourse =
-          result?.data?.course ??
-          result?.data ??
-          result?.course ??
-          result;
+      const newCourse =
+        result?.data?.course ??
+        result?.data ??
+        result?.course ??
+        result;
 
-        if (newCourse?._id) {
-          setCreatedCourse(newCourse);
-        }
-      setSuccess("Course created successfully!");
+      if (newCourse?._id) {
+        setCreatedCourse(newCourse);
+        setSuccess("Course created successfully!");
+      } else {
+        setSuccess(
+          "Course created, but its ID was not returned."
+        );
+      }
 
-      setCourse({
-        title: "",
-        description: "",
-        category: "",
-        level: "beginner",
-      });
+      setCourse(INITIAL_COURSE);
     } catch (err) {
       if (err.status === 401) {
         onUnauthorized();
@@ -67,6 +69,13 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
     }
   };
 
+  const handleStatusChange = (status) => {
+    setCreatedCourse((prev) => ({
+      ...prev,
+      status,
+    }));
+  };
+
   return (
     <main>
       <div className="login-form">
@@ -75,11 +84,13 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="title">Title</label>
+
             <input
               id="title"
               name="title"
               value={course.title}
               onChange={handleChange}
+              disabled={loading}
               required
             />
           </div>
@@ -88,11 +99,13 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
             <label htmlFor="description">
               Description
             </label>
+
             <textarea
               id="description"
               name="description"
               value={course.description}
               onChange={handleChange}
+              disabled={loading}
               required
               rows={4}
             />
@@ -100,60 +113,73 @@ const CreateCoursePage = ({ token, onUnauthorized }) => {
 
           <div className="form-group">
             <label htmlFor="category">Category</label>
+
             <input
               id="category"
               name="category"
               value={course.category}
               onChange={handleChange}
+              disabled={loading}
               required
             />
           </div>
 
           <div className="form-group">
             <label htmlFor="level">Level</label>
+
             <select
               id="level"
               name="level"
               value={course.level}
               onChange={handleChange}
+              disabled={loading}
             >
-              <option value="beginner">Beginner</option>
+              <option value="beginner">
+                Beginner
+              </option>
+
               <option value="intermediate">
                 Intermediate
               </option>
+
               <option value="advanced">
                 Advanced
               </option>
             </select>
           </div>
 
-          {error && <p className="error" role="alert">{error}</p>}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
 
-          {success && <p role="status">{success}</p>}
+          {success && (
+            <p role="status">{success}</p>
+          )}
 
           <button type="submit" disabled={loading}>
             {loading ? "Creating..." : "Create Course"}
           </button>
         </form>
-              {createdCourse && (
-        <CourseStatusActions
-          key={createdCourse._id}
-          id={createdCourse._id}
-          token={token}
-          status={createdCourse.status ?? "draft"}
-          onUnauthorized={onUnauthorized}
-          onStatusChange={(status) =>
-            setCreatedCourse((prev) => ({
-              ...prev,
-              status,
-            }))
-          }
-        />
-      )}
+
+        {createdCourse && (
+          <div className="created-course">
+            <h3>{createdCourse.title}</h3>
+
+            <CourseStatusActions
+              key={createdCourse._id}
+              id={createdCourse._id}
+              token={token}
+              status={createdCourse.status ?? "draft"}
+              onUnauthorized={onUnauthorized}
+              onStatusChange={handleStatusChange}
+            />
+          </div>
+        )}
       </div>
     </main>
   );
 };
 
 export default CreateCoursePage;
-        
