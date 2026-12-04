@@ -2,29 +2,13 @@ import axiosInstance from "../api/axiosInstance.js";
 
 export const getCourses = async () => {
   const response = await axiosInstance.get("/courses");
+  // console.log("response data:", response.data.data);
+  // console.log("is array:", Array.isArray(response.data.data));
    
-  const data = response.data.data;
-  console.log("response data:", data);
-
-  console.log("is array:", Array.isArray(response.data.data));
-  return data;
+  return response.data.data;
 
 }
 
-
-
-
-// export const getCourses = async () => {
-//   const response = await fetch("/api/courses");
-
-//   if (!response.ok) {
-//     throw new Error("Failed to fetch courses");
-//   }
-
-//   const data = await response.json();
-
-//   return data.data;
-// };
 
 export const getCourseById = async (id) => {
   const response = await fetch(`/api/courses/${encodeURIComponent(id)}`);
