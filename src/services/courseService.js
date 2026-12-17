@@ -1,110 +1,39 @@
-import axiosInstance from "../api/axiosInstance.js";
+import api from "../api/axiosInstance";
 
-export const getCourses = async () => {
-  const response = await axiosInstance.get("/courses");
-   
-  return response.data.data;
+export const courseKeys = {
+  lists: ["courses", "list"],
+  list: (type, params) => ["courses", "list", type, params],
+  detail: (id) => ["courses", "detail", id],
+  write: (id) => ["courses", "write", id],
+};
 
+export async function getCourses(type, params, signal) {
+  const paths = { public: "/courses", admin: "/admin/courses", trainer: "/trainer/courses" };
+  const { data } = await api.get(paths[type], { params, signal, skipSession: type === "public" });
+  return data;
 }
 
-
-export const getCourseById = async (id) => {
-  const response = await fetch(`/api/courses/${encodeURIComponent(id)}`);
-
-  if (!response.ok) {
-    throw new Error(
-      response.status === 404
-        ? "Course not found"
-        : "Failed to fetch course"
-    );
-  }
-
-  const data = await response.json();
-
-  return data.data;
-};
-
-
-export const createCourse = async (courseData, token) => {
-  const response = await fetch("/api/courses", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+export function courseDetailOptions(id) {
+  return {
+    queryKey: courseKeys.detail(id),
+    queryFn: async ({ signal }) => {
+      const { data } = await api.get(`/courses/${encodeURIComponent(id)}`, { signal });
+      return data.data;
     },
-    body: JSON.stringify(courseData),
-  });
+  };
+}
 
-  const data = await response.json();
+export async function createCourse(fields) {
+  const { data } = await api.post("/courses", fields);
+  return data.data;
+}
 
-  if (!response.ok) {
-    const error = new Error(
-      data.message || "Failed to create course"
-    );
-    error.status = response.status;
-    throw error;
-  }
+export async function updateCourse(id, fields) {
+  const { data } = await api.patch(`/courses/${id}`, fields);
+  return data.data;
+}
 
-  return data;
-};
-
-export const updateCourse = async (id, courseData, token) => {
-  const response = await fetch(
-    `/api/courses/${encodeURIComponent(id)}`,
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(courseData),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    const error = new Error(
-      data.message || "Failed to update course"
-    );
-
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
-};
-    
-
-const changeCourseStatus = async (id, token, action) => {
-  const response = await fetch(
-    `/api/courses/${encodeURIComponent(id)}/${action}`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok || data?.success === false) {
-    const error = new Error(
-      data?.message || `Failed to ${action} course`
-    );
-
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
-};
-
-export const publishCourse = (id, token) => {
-  return changeCourseStatus(id, token, "publish");
-};
-
-export const unpublishCourse = (id, token) => {
-  return changeCourseStatus(id, token, "unpublish");
-};
+export async function changeCourseStatus(id, action) {
+  const { data } = await api.patch(`/courses/${id}/${action}`);
+  return data.data;
+}

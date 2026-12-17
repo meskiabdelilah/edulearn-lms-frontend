@@ -134,3 +134,49 @@ footer {
     padding: 24px 18px;
   }
 }
+.main-nav,
+.list-controls,
+.notification {
+  padding: 12px 5%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.course-list,
+.learning-content {
+  width: min(100%, 760px);
+  display: grid;
+  gap: 12px;
+}
+
+.course-card,
+.editor-form {
+  padding: 16px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 12px;
+}
+
+.editor-form {
+  width: min(100%, 400px);
+  margin-top: 12px;
+}
+
+.quiz-option {
+  display: block;
+  padding: 4px 0;
+}
+
+.resource-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

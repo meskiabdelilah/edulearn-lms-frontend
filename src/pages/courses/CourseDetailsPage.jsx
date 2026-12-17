@@ -1,107 +1,44 @@
-
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
-import { getCourseById } from "../../services/courseService";
+import { useQuery } from "@tanstack/react-query";
+import { useSelector } from "react-redux";
+import { Link, Navigate, useParams } from "react-router";
+import { courseDetailOptions } from "../../services/courseService";
 import CourseStatusActions from "../../components/CourseStatusActions";
+import QueryState from "../../components/QueryState";
+import EnrollmentActions from "../learner/EnrollmentActions";
+import { selectToken, selectUser } from "../../features/auth/authSelectors";
+import { canManageCourse, getAccountId } from "../../utils/coursePermissions";
 
-function CourseDetailsPage({
-  canEdit = false,
-  token,
-  onUnauthorized,
-}) {
+export default function CourseDetailsPage() {
   const { id } = useParams();
+  const user = useSelector(selectUser);
+  const token = useSelector(selectToken);
+  const query = useQuery(courseDetailOptions(id));
 
-  const [course, setCourse] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  if (query.error?.status === 404) return <Navigate to="/404" replace />;
+  if (query.error?.status === 403) return <Navigate to="/403" replace />;
+  if (!query.isSuccess) return <main><QueryState query={query} loading="Loading course..." /></main>;
 
-  useEffect(() => {
-    let active = true;
-
-    const loadCourse = async () => {
-      setLoading(true);
-      setError("");
-      setCourse(null);
-
-      try {
-        const data = await getCourseById(id);
-
-        if (active) {
-          setCourse(data);
-        }
-      } catch (err) {
-        if (active) {
-          setError(err.message);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadCourse();
-
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  const handleStatusChange = (status) => {
-    setCourse((prev) => ({
-      ...prev,
-      status,
-    }));
-  };
-
-  if (loading) {
-    return <main>Loading course...</main>;
-  }
-
-  if (error) {
-    return (
-      <main>
-        <p role="alert">{error}</p>
-        <Link to="/courses">Back to courses</Link>
-      </main>
-    );
-  }
-
-  if (!course) {
-    return <main>Course not found.</main>;
-  }
-
+  const course = query.data;
   return (
     <main>
       <div className="course-details">
         <Link to="/courses">Back to courses</Link>
-
         <h2>{course.title}</h2>
         <p>{course.description}</p>
         <p>Category: {course.category}</p>
         <p>Level: {course.level}</p>
-
-        {canEdit && token && (
+        {canManageCourse(user, getAccountId(token), course) && (
           <>
-            {course.status === "published" && (
-              <Link to={`/courses/${id}/edit`}>
-                Edit Course
-              </Link>
-            )}
-
-            <CourseStatusActions
-              key={id}
-              id={id}
-              token={token}
-              status={course.status}
-              onStatusChange={handleStatusChange}
-              onUnauthorized={onUnauthorized}
-            />
+            <nav className="list-controls" aria-label="Course management">
+              <Link to={`/courses/${id}/edit`}>Edit Course</Link>
+              <Link to={`/courses/${id}/content`}>Manage Content</Link>
+              <Link to={`/courses/${id}/learners`}>Learner Progress</Link>
+            </nav>
+            <CourseStatusActions course={course} />
           </>
         )}
+        {user?.role === "learner" && <EnrollmentActions key={id} id={id} />}
       </div>
     </main>
   );
 }
-
-export default CourseDetailsPage;

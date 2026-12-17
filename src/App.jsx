@@ -1,185 +1,130 @@
-
-import { useState } from "react";
-import {
-  Routes,
-  Route,
-  Navigate,
-  Link,
-  useNavigate,
-} from "react-router";
-
+import { useDispatch, useSelector } from "react-redux";
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import "./App.css";
 
-// Course pages
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import LoginForm from "./components/LoginForm";
+import AdminLayout from "./components/AdminLayout";
+import LearnerLayout from "./components/LearnerLayout";
+import { selectUser } from "./features/auth/authSelectors";
+import { signedOut } from "./features/auth/authSlice";
+import { dismissNotification, selectNotification } from "./features/ui/uiSlice";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import RoleGuard from "./routes/RoleGuard";
+import SessionGate from "./routes/SessionGate";
+import ManagedCourse from "./routes/ManagedCourse";
+
 import CourseListPage from "./pages/courses/CourseListPage";
 import CourseDetailsPage from "./pages/courses/CourseDetailsPage";
 import CreateCoursePage from "./pages/courses/CreateCoursePage";
 import EditCoursePage from "./pages/courses/EditCoursePage";
+import MyCoursesPage from "./pages/courses/MyCoursesPage";
+import UsersPage from "./pages/admin/UsersPage";
+import EditUserPage from "./pages/admin/EditUserPage";
+import CourseContentPage from "./pages/trainer/CourseContentPage";
+import CourseLearnersPage from "./pages/trainer/CourseLearnersPage";
+import MyLearningPage from "./pages/learner/MyLearningPage";
+import LearningPage from "./pages/learner/LearningPage";
 
-// Components
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import AdminLayout from "./components/AdminLayout";
-import LearnerLayout from "./components/LearnerLayout";
-import LoginForm from "./components/LoginForm";
-
-function App() {
-  const [session, setSession] = useState(null);
+function Layout() {
+  const user = useSelector(selectUser);
+  const notification = useSelector(selectNotification);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Save the authenticated user session.
-  const handleLogin = (newSession) => {
-    setSession(newSession);
-    navigate("/");
-  };
-
-  // Clear session and redirect to login.
-  const handleLogout = () => {
-    setSession(null);
-    navigate("/");
-  };
-
-  // Check whether the user can manage courses.
-  const canManageCourses =
-    session !== null &&
-    ["admin", "trainer"].includes(session.user.role);
-
-  // Select the home page based on user role.
-  let content;
-
-  if (!session) {
-    content = (
-      <main>
-        <LoginForm onLogin={handleLogin} />
-      </main>
-    );
-  } else if (session.user.role === "admin") {
-    content = <AdminLayout user={session.user} />;
-  } else if (session.user.role === "learner") {
-    content = <LearnerLayout user={session.user} />;
-  } else if (session.user.role === "trainer") {
-    content = (
-      <main>
-        <h2>Trainer Dashboard</h2>
-        <p>Welcome, {session.user.fullName}</p>
-        <Link to="/courses/new">Create Course</Link>
-      </main>
-    );
-  } else {
-    content = (
-      <main>
-        <h2>Unsupported role</h2>
-      </main>
-    );
+  function logout() {
+    dispatch(signedOut());
+    navigate("/login", { replace: true });
   }
 
   return (
     <>
       <Header />
-
-      {/* Main navigation */}
-      <nav aria-label="Main navigation">
+      <nav className="main-nav" aria-label="Main navigation">
         <Link to="/">Home</Link>
-        {" | "}
         <Link to="/courses">Courses</Link>
-
-        {canManageCourses && (
-          <>
-            {" | "}
-            <Link to="/courses/new">Create Course</Link>
-          </>
-        )}
+        {user?.role === "admin" && <Link to="/admin/users">Users</Link>}
+        {user?.role === "admin" && <Link to="/admin/courses">Manage Courses</Link>}
+        {user?.role === "trainer" && <Link to="/trainer/courses">My Courses</Link>}
+        {user?.role === "learner" && <Link to="/learner/courses">My Learning</Link>}
+        {["admin", "trainer"].includes(user?.role) && <Link to="/courses/new">Create Course</Link>}
+        {!user && <Link to="/login">Sign in</Link>}
       </nav>
-
-      {/* Logout */}
-      {session && (
-        <button
-          type="button"
-          className="logout-btn"
-          onClick={handleLogout}
-        >
-          Logout
-        </button>
+      {user && <button type="button" className="logout-btn" onClick={logout}>Logout</button>}
+      {notification && (
+        <div className="notification">
+          <span role="status">{notification}</span>{" "}
+          <button type="button" onClick={() => dispatch(dismissNotification())}>Dismiss</button>
+        </div>
       )}
-
-      {/* Application routes */}
-      <Routes>
-        {/* Home / Dashboard */}
-        <Route path="/" element={content} />
-
-        {/* List published courses */}
-        <Route
-          path="/courses"
-          element={<CourseListPage />}
-        />
-
-        {/* Create course */}
-        <Route
-          path="/courses/new"
-          element={
-            !session ? (
-              <Navigate to="/" replace />
-            ) : canManageCourses ? (
-              <CreateCoursePage
-                token={session.token}
-                onUnauthorized={handleLogout}
-              />
-            ) : (
-              <main>
-                <h2>Access denied</h2>
-                <p>You cannot create courses.</p>
-              </main>
-            )
-          }
-        />
-
-        {/* Edit course */}
-        <Route
-          path="/courses/:id/edit"
-          element={
-            !session ? (
-              <Navigate to="/" replace />
-            ) : canManageCourses ? (
-              <EditCoursePage
-                token={session.token}
-                onUnauthorized={handleLogout}
-              />
-            ) : (
-              <main>
-                <h2>Access denied</h2>
-                <p>You cannot edit courses.</p>
-              </main>
-            )
-          }
-        />
-
-        {/* Course details */}
-        <Route
-          path="/courses/:id"
-          element={
-            <CourseDetailsPage
-              canEdit={canManageCourses}
-              token={session?.token}
-              onUnauthorized={handleLogout}
-            />
-          }
-        />
-
-        {/* 404 */}
-        <Route
-          path="*"
-          element={
-            <main>
-              <h2>Page not found</h2>
-              <Link to="/">Back to home</Link>
-            </main>
-          }
-        />
-      </Routes>
-
+      <Outlet />
       <Footer />
     </>
   );
 }
 
-export default App;
+function LoginPage() {
+  const user = useSelector(selectUser);
+  const { state } = useLocation();
+  if (user) return <Navigate to={state?.from ?? "/"} replace />;
+  return <main><LoginForm /></main>;
+}
+
+function Dashboard() {
+  const user = useSelector(selectUser);
+  if (user.role === "admin") return <AdminLayout user={user} />;
+  if (user.role === "learner") return <LearnerLayout user={user} />;
+  return (
+    <main>
+      <h2>Trainer Dashboard</h2>
+      <p>Welcome, {user.fullName}</p>
+      <Link to="/trainer/courses">My Courses</Link>
+    </main>
+  );
+}
+
+function ErrorPage({ title }) {
+  return <main><h2>{title}</h2><Link to="/courses">Back to courses</Link></main>;
+}
+
+export default function App() {
+  return (
+    <SessionGate>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="courses" element={<CourseListPage />} />
+          <Route path="courses/:id" element={<CourseDetailsPage />} />
+          <Route path="403" element={<ErrorPage title="Access denied" />} />
+          <Route path="404" element={<ErrorPage title="Page not found" />} />
+          <Route element={<ProtectedRoute />}>
+            <Route index element={<Dashboard />} />
+            <Route element={<RoleGuard roles={["admin", "trainer"]} />}>
+              <Route path="courses/new" element={<CreateCoursePage />} />
+              <Route path="courses/:id" element={<ManagedCourse />}>
+                <Route path="edit" element={<EditCoursePage />} />
+                <Route path="content" element={<CourseContentPage />} />
+                <Route path="learners" element={<CourseLearnersPage />} />
+              </Route>
+            </Route>
+            <Route element={<RoleGuard roles={["admin"]} />}>
+              <Route path="admin/courses" element={<CourseListPage key="admin" type="admin" />} />
+              <Route path="admin/users" element={<UsersPage />} />
+              <Route path="admin/users/new" element={<EditUserPage />} />
+              <Route path="admin/users/:id/edit" element={<EditUserPage />} />
+            </Route>
+            <Route element={<RoleGuard roles={["trainer"]} />}>
+              <Route path="trainer/courses" element={<MyCoursesPage />} />
+            </Route>
+            <Route element={<RoleGuard roles={["learner"]} />}>
+              <Route path="learner/courses" element={<MyLearningPage />} />
+              <Route path="learner/courses/:id" element={<LearningPage />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<ErrorPage title="Page not found" />} />
+        </Route>
+      </Routes>
+    </SessionGate>
+  );
+}

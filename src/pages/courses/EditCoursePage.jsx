@@ -1,185 +1,34 @@
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useOutletContext } from "react-router";
+import CourseForm from "../../components/CourseForm";
+import CourseStatusActions from "../../components/CourseStatusActions";
+import { courseKeys, updateCourse } from "../../services/courseService";
 
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
-
-import {
-  getCourseById,
-  updateCourse,
-} from "../../services/courseService";
-
-const EditCoursePage = ({ token, onUnauthorized }) => {
-  const { id } = useParams();
-
-  const [course, setCourse] = useState({
-    title: "",
-    description: "",
-    category: "",
-    level: "beginner",
+export default function EditCoursePage() {
+  const course = useOutletContext();
+  const id = course._id;
+  const client = useQueryClient();
+  const savingCourse = useIsMutating({ mutationKey: courseKeys.write(id) }) > 0;
+  const mutation = useMutation({
+    mutationKey: courseKeys.write(id),
+    mutationFn: (fields) => updateCourse(id, fields),
+    onSuccess: async (updated) => {
+      await client.cancelQueries({ queryKey: courseKeys.detail(id) });
+      client.setQueryData(courseKeys.detail(id), updated);
+      return client.invalidateQueries({ queryKey: courseKeys.lists });
+    },
   });
-
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
-
-  // Load the existing course when the ID changes.
-  useEffect(() => {
-    let active = true;
-
-    const loadCourse = async () => {
-      setLoading(true);
-      setError(null);
-      setSuccess(null);
-
-      try {
-        const data = await getCourseById(id);
-
-        if (active) {
-          setCourse({
-            title: data.title ?? "",
-            description: data.description ?? "",
-            category: data.category ?? "",
-            level: data.level ?? "beginner",
-          });
-        }
-      } catch (err) {
-        if (active) {
-          setError(err.message);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadCourse();
-
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setCourse((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setSaving(true);
-    setError(null);
-    setSuccess(null);
-
-    try {
-      await updateCourse(id, course, token);
-      setSuccess("Course updated successfully!");
-    } catch (err) {
-      if (err.status === 401) {
-        onUnauthorized();
-        return;
-      }
-
-      setError(
-        err.status === 403
-          ? "Access denied. You cannot edit this course."
-          : err.message
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <main>
-        <p>Loading course...</p>
-      </main>
-    );
-  }
 
   return (
     <main>
+      <Link to={`/courses/${id}`}>Back to course</Link>
+      <Link to={`/courses/${id}/content`}>Manage Content</Link>
       <div className="login-form">
-        <Link to="/courses">Back to courses</Link>
-
         <h2>Edit Course</h2>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="title">Title</label>
-            <input
-              id="title"
-              name="title"
-              value={course.title}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="description">
-              Description
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              value={course.description}
-              onChange={handleChange}
-              rows={4}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="category">Category</label>
-            <input
-              id="category"
-              name="category"
-              value={course.category}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="level">Level</label>
-            <select
-              id="level"
-              name="level"
-              value={course.level}
-              onChange={handleChange}
-            >
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">
-                Intermediate
-              </option>
-              <option value="advanced">Advanced</option>
-            </select>
-          </div>
-
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p role="status">{success}</p>
-          )}
-
-          <button type="submit" disabled={saving || !!error && error === "Course not found"}>
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
-        </form>
+        <CourseForm course={course} submitLabel="Save Changes" mutation={mutation} disabled={savingCourse} />
+        {mutation.isSuccess && <p role="status">Course updated.</p>}
+        <CourseStatusActions course={course} />
       </div>
     </main>
   );
-};
-
-export default EditCoursePage;
+}
