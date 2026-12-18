@@ -1,8 +1,8 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
 import { ArrowLeft, BookOpen } from "lucide-react";
-import CourseForm from "../../components/CourseForm";
-import CourseStatusActions from "../../components/CourseStatusActions";
+import CourseForm from "../../components/courses/CourseForm";
+import CourseStatusActions from "../../components/courses/CourseStatusActions";
 import { courseKeys, updateCourse } from "../../services/courseService";
 
 export default function EditCoursePage() {

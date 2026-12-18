@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, RotateCcw } from "lucide-react";
-import QueryState from "../../components/QueryState";
-import { refreshProgress } from "../../services/progressService";
-import { getQuiz, quizKey, submitQuiz } from "../../services/quizService";
+import QueryState from "../../../components/shared/QueryState";
+import { refreshProgress } from "../../../services/progressService";
+import { getQuiz, quizKey, submitQuiz } from "../../../services/quizService";
 
 export default function LearningQuiz({ courseId, moduleId }) {
   const [answers, setAnswers] = useState({});

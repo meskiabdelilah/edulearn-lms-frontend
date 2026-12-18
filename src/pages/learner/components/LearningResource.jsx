@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ExternalLink } from "lucide-react";
-import ResourceDownload from "../../components/ResourceDownload";
-import QueryState from "../../components/QueryState";
-import { contentKey, getResourceContent } from "../../services/resourceService";
+import ResourceDownload from "../../../components/shared/ResourceDownload";
+import QueryState from "../../../components/shared/QueryState";
+import { contentKey, getResourceContent } from "../../../services/resourceService";
 
 export default function LearningResource({ courseId, resource, completion }) {
   const query = useQuery({

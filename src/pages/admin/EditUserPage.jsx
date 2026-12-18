@@ -6,7 +6,7 @@ import { ArrowLeft, Check, UserRound } from "lucide-react";
 import { selectUser } from "../../features/auth/authSelectors";
 import { sessionRestored } from "../../features/auth/authSlice";
 import { showNotification } from "../../features/ui/uiSlice";
-import QueryState from "../../components/QueryState";
+import QueryState from "../../components/shared/QueryState";
 import { getUser, saveUser, userKeys } from "../../services/userService";
 import "./users.css";
 

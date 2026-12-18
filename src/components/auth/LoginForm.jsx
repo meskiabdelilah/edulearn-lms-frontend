@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router";
 import { ArrowRight, BookOpen, CircleHelp, Eye, EyeOff, LockKeyhole, Mail, X } from "lucide-react";
-import { signedIn } from "../features/auth/authSlice";
-import { login } from "../services/authService";
-import Brand from "./Brand";
-import Footer from "./Footer";
+import { signedIn } from "../../features/auth/authSlice";
+import { login } from "../../services/authService";
+import Brand from "../layout/Brand";
+import Footer from "../layout/Footer";
 import LoginShowcase from "./LoginShowcase";
-import Notification from "./Notification";
+import Notification from "../shared/Notification";
 import "./login.css";
 
 function LoginForm() {

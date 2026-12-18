@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ClipboardCheck, Pencil, Plus } from "lucide-react";
-import QueryState from "../../components/QueryState";
-import { getQuiz, quizKey } from "../../services/quizService";
+import QueryState from "../../../components/shared/QueryState";
+import { getQuiz, quizKey } from "../../../services/quizService";
 import QuizForm from "./QuizForm";
 
 function QuizSettings({ courseId, moduleId }) {

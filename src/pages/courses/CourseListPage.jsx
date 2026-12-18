@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Search, X } from "lucide-react";
-import CourseGrid from "./CourseGrid";
+import CourseGrid from "./components/CourseGrid";
 
 const titles = { public: "Courses", admin: "Manage Courses", trainer: "My Courses" };
 

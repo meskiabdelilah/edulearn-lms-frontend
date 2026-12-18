@@ -2,8 +2,8 @@ import { useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router";
 import { ArrowRight, LogOut, Menu, Plus, X } from "lucide-react";
-import { selectUser } from "../features/auth/authSelectors";
-import { signedOut } from "../features/auth/authSlice";
+import { selectUser } from "../../features/auth/authSelectors";
+import { signedOut } from "../../features/auth/authSlice";
 import Brand from "./Brand";
 
 export default function Header() {

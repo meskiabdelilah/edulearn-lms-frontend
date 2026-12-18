@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router";
 import { selectUser } from "../../features/auth/authSelectors";
-import CourseForm from "../../components/CourseForm";
+import CourseForm from "../../components/courses/CourseForm";
 import { showNotification } from "../../features/ui/uiSlice";
 import { courseKeys, createCourse } from "../../services/courseService";
 

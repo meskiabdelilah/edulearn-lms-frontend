@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { moduleKey, saveModule } from "../../services/moduleService";
+import { moduleKey, saveModule } from "../../../services/moduleService";
 
 export default function ModuleForm({ courseId, module, onClose }) {
   const [fields, setFields] = useState({

@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, BookOpenCheck } from "lucide-react";
 import { Link } from "react-router";
-import { changeEnrollment, enrollmentKeys, getEnrollment } from "../../services/enrollmentService";
-import { progressKey } from "../../services/progressService";
-import QueryState from "../../components/QueryState";
-import "./learner.css";
+import { changeEnrollment, enrollmentKeys, getEnrollment } from "../../../services/enrollmentService";
+import { progressKey } from "../../../services/progressService";
+import QueryState from "../../../components/shared/QueryState";
+import "../learner.css";
 
 export default function EnrollmentActions({ id }) {
   const client = useQueryClient();

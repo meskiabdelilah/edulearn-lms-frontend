@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { Pencil, Search, UserPlus, UsersRound } from "lucide-react";
 import { getUsers, userKeys } from "../../services/userService";
-import Pagination from "../../components/Pagination";
-import QueryState from "../../components/QueryState";
+import Pagination from "../../components/shared/Pagination";
+import QueryState from "../../components/shared/QueryState";
 import "./users.css";
 
 function AccountRow({ user }) {

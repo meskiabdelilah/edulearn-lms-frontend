@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { downloadResource } from "../services/resourceService";
+import { downloadResource } from "../../services/resourceService";
 
 export default function ResourceDownload({ resource }) {
   const download = useMutation({ mutationFn: () => downloadResource(resource) });

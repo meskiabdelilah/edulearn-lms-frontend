@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { resourceKey, saveResource, uploadResource } from "../../services/resourceService";
+import { resourceKey, saveResource, uploadResource } from "../../../services/resourceService";
 
 export default function ResourceForm({ moduleId, resource, onClose }) {
   const [fields, setFields] = useState({

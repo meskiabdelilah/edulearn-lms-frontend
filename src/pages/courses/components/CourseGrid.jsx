@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, BookOpen, ChartNoAxesColumnIncreasing } from "lucide-react";
 import { Link } from "react-router";
-import { courseDetailOptions, courseKeys, getCourses } from "../../services/courseService";
-import CourseCover from "../../components/CourseCover";
-import Pagination from "../../components/Pagination";
-import QueryState from "../../components/QueryState";
-import "./courses.css";
+import { courseDetailOptions, courseKeys, getCourses } from "../../../services/courseService";
+import CourseCover from "../../../components/courses/CourseCover";
+import Pagination from "../../../components/shared/Pagination";
+import QueryState from "../../../components/shared/QueryState";
+import "../courses.css";
 
 function CourseCard({ course, showStatus }) {
   const client = useQueryClient();

@@ -4,7 +4,7 @@ import { Navigate, Outlet, useParams } from "react-router";
 import { selectUser, selectToken } from "../features/auth/authSelectors";
 import { courseDetailOptions } from "../services/courseService";
 import { canManageCourse, getAccountId } from "../utils/coursePermissions";
-import QueryState from "../components/QueryState";
+import QueryState from "../components/shared/QueryState";
 
 export default function ManagedCourse() {
   const { id } = useParams();

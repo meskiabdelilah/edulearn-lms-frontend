@@ -1,6 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { X } from "lucide-react";
-import { dismissNotification, selectNotification } from "../features/ui/uiSlice";
+import { dismissNotification, selectNotification } from "../../features/ui/uiSlice";
 
 export default function Notification() {
   const notification = useSelector(selectNotification);

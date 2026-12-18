@@ -6,13 +6,13 @@ import {
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import { Link, useParams } from "react-router";
-import QueryState from "../../components/QueryState";
+import QueryState from "../../components/shared/QueryState";
 import { store } from "../../app/store";
 import { selectSessionVersion } from "../../features/auth/authSelectors";
 import { getProgress, completeResource, progressKey, refreshProgress } from "../../services/progressService";
 import { markResourceComplete } from "../../utils/learningProgress";
-import LearningResource from "./LearningResource";
-import LearningQuiz from "./LearningQuiz";
+import LearningResource from "./components/LearningResource";
+import LearningQuiz from "./components/LearningQuiz";
 import "./learner.css";
 
 const resourceIcons = { video: CirclePlay, link: Link2, text: FileText, pdf: FileText };

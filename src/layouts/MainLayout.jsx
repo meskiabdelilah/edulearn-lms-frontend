@@ -1,8 +1,7 @@
-import Header from "../components/Header";
-import Notification from "../components/Notification";
+import Header from "../components/layout/Header";
+import Footer from "../components/layout/Footer";
+import Notification from "../components/shared/Notification";
 import { Outlet } from "react-router";
-import Footer from "../components/Footer";
-
 
 export default function MainLayout() {
   return (

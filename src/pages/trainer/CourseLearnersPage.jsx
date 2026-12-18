@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
 import { ArrowLeft, ChevronDown, CircleCheck, UserRound, UsersRound } from "lucide-react";
-import QueryState from "../../components/QueryState";
-import Pagination from "../../components/Pagination";
+import QueryState from "../../components/shared/QueryState";
+import Pagination from "../../components/shared/Pagination";
 import { getLearnerProgress, getLearners, learnerProgressKey, learnersKey } from "../../services/trainerService";
 import "./trainer.css";
 

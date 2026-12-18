@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
 import { ArrowLeft, BookOpen, ChevronDown, File, FileText, Folder, Link2, Pencil, Plus, Video } from "lucide-react";
-import ResourceDownload from "../../components/ResourceDownload";
-import QuizPanel from "./QuizPanel";
-import QueryState from "../../components/QueryState";
+import ResourceDownload from "../../components/shared/ResourceDownload";
+import QuizPanel from "./components/QuizPanel";
+import QueryState from "../../components/shared/QueryState";
 import { getModules, moduleKey } from "../../services/moduleService";
 import { getResources, resourceKey } from "../../services/resourceService";
-import ModuleForm from "./ModuleForm";
-import ResourceForm from "./ResourceForm";
+import ModuleForm from "./components/ModuleForm";
+import ResourceForm from "./components/ResourceForm";
 import "./trainer.css";
 
 const resourceIcons = { pdf: File, text: FileText, video: Video, link: Link2 };

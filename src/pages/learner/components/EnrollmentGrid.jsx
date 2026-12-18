@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BookOpen, LockKeyhole } from "lucide-react";
 import { Link } from "react-router";
-import CourseCover from "../../components/CourseCover";
-import Pagination from "../../components/Pagination";
-import QueryState from "../../components/QueryState";
-import { enrollmentKeys, getEnrollments } from "../../services/enrollmentService";
-import "./learner.css";
+import CourseCover from "../../../components/courses/CourseCover";
+import Pagination from "../../../components/shared/Pagination";
+import QueryState from "../../../components/shared/QueryState";
+import { enrollmentKeys, getEnrollments } from "../../../services/enrollmentService";
+import "../learner.css";
 
 function EnrolledCourse({ course, progress }) {
   if (!course || course.unavailable) {

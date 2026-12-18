@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { quizKey, saveQuiz } from "../../services/quizService";
+import { quizKey, saveQuiz } from "../../../services/quizService";
 
 function newQuestion(id) {
   return { id, question: "", options: ["", ""], correctAnswer: "" };

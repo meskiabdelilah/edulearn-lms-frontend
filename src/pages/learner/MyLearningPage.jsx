@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import { Link } from "react-router";
-import EnrollmentGrid from "./EnrollmentGrid";
+import EnrollmentGrid from "./components/EnrollmentGrid";
 
 export default function MyLearningPage() {
   const [page, setPage] = useState(1);

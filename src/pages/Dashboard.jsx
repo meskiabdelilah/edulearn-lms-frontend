@@ -2,8 +2,8 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router";
 import { ArrowRight, BookOpen, Plus, Users } from "lucide-react";
 import { selectUser } from "../features/auth/authSelectors";
-import CourseGrid from "./courses/CourseGrid";
-import EnrollmentGrid from "./learner/EnrollmentGrid";
+import CourseGrid from "./courses/components/CourseGrid";
+import EnrollmentGrid from "./learner/components/EnrollmentGrid";
 
 const dashboards = {
   learner: { title: "Learner Dashboard", section: "My Learning", action: "Browse courses", path: "/courses", icon: BookOpen },

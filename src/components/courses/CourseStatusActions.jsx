@@ -1,5 +1,5 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
-import { changeCourseStatus, courseKeys } from "../services/courseService";
+import { changeCourseStatus, courseKeys } from "../../services/courseService";
 
 export default function CourseStatusActions({ course }) {
   const client = useQueryClient();
