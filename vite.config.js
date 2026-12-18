@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
       coverage: {
         provider: "v8",
         include: ["src/**/*.{js,jsx}"],
-        exclude: ["src/tests/**", "src/welcome-page.jsx"],
+        exclude: ["src/tests/**"],
         reporter: ["text", "html"],
       },
     },
