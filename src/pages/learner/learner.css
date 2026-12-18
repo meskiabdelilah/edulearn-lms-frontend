@@ -1,0 +1,369 @@
+.learning-heading,
+.learning-links,
+.enrollment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.learning-heading,
+.learning-links {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.learning-heading h1 {
+  margin: 0;
+}
+
+.learning-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: .875rem;
+}
+
+.enrollment-actions p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.enrollment-actions .cancel-enrollment {
+  color: var(--muted);
+}
+
+.enrollment-actions .cancel-enrollment:hover {
+  color: #ac2f40;
+  background: #fff2f4;
+}
+
+.enrolled-course,
+.learning-empty,
+.course-outline,
+.learning-reader {
+  min-width: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.enrolled-course {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.enrolled-course-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+}
+
+.enrolled-course-body .learning-progress {
+  margin: auto 0 20px;
+}
+
+.enrolled-course h2 {
+  margin: 0 0 22px;
+  font-size: 1.18rem;
+}
+
+.enrolled-category,
+.lesson-type {
+  display: block;
+  font-weight: 700;
+  font-size: .8125rem;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.lesson-type {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.learning-progress p {
+  font-weight: 650;
+  font-size: .875rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 8px;
+}
+
+.learning-heading .learning-progress {
+  width: min(100%, 240px);
+}
+
+.learning-empty,
+.unavailable-course {
+  color: var(--muted);
+  padding: 52px 24px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
+
+.learning-empty h2,
+.unavailable-course h2 {
+  margin: 16px 0 6px;
+  color: var(--ink);
+}
+
+.learning-empty p {
+  margin: 0;
+}
+
+.learning-workspace {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(275px, 31%) minmax(0, 1fr);
+  gap: 22px;
+  width: 100%;
+}
+
+.outline-toggle {
+  display: none;
+}
+
+.course-outline {
+  overflow: auto;
+  max-height: 75svh;
+}
+
+.course-outline h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 20px;
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+.course-outline h2 svg {
+  color: var(--primary);
+}
+
+.outline-module {
+  border-top: 1px solid var(--line);
+  padding: 18px 10px 12px;
+}
+
+.outline-module h3,
+.outline-module p {
+  margin: 0 10px 6px;
+}
+
+.outline-module p {
+  font-size: .815rem;
+  color: var(--muted);
+}
+
+.outline-module ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.course-outline .outline-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 11px 10px;
+  border: none;
+  align-items: center;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: .89rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.course-outline .outline-item:where(:hover:not(:disabled)) {
+  background: #f6f7fc;
+}
+
+.course-outline .outline-item[aria-current] {
+  background: var(--soft);
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.course-outline .outline-item:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+
+.learning-workspace .learning-success {
+  color: #117453;
+}
+
+.learning-reader {
+  padding: clamp(24px, 4vw, 46px);
+  scroll-margin-top: 110px;
+}
+
+.learning-reader:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.learning-reader > button {
+  margin-top: 24px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.learning-reader h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  letter-spacing: -.03em;
+}
+
+.reader-start > svg {
+  box-sizing: content-box;
+  color: #995400;
+  background: #fff0ce;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+
+.reader-start p,
+.quiz-threshold {
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+
+.reader-resource .resource-text {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  margin: 20px 0 0;
+}
+
+.reader-resource > .button,
+.reader-resource > button {
+  margin-top: 18px;
+}
+
+.reader-finish {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.learning-reader .resource-complete:disabled,
+.learning-reader .quiz-result.passed {
+  background: #e4f7ef;
+  color: #117453;
+  border-color: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.reader-quiz fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.reader-quiz .reader-question {
+  margin: 30px 0 24px;
+}
+
+.reader-question legend {
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+
+.reader-question legend span {
+  margin-right: 6px;
+  color: var(--primary);
+}
+
+.reader-question .quiz-option,
+.reader-quiz .quiz-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 13px 14px;
+}
+
+.reader-question .quiz-option {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.reader-question .quiz-option:has(:checked) {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+
+.reader-question input[type="radio"] {
+  accent-color: var(--primary);
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.reader-quiz .quiz-result {
+  margin: 20px 0 0;
+  color: #89510b;
+  background: #fff4db;
+  font-weight: 650;
+}
+
+@media (max-width: 760px) {
+  .learning-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .outline-toggle {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 14px 18px;
+    color: var(--ink);
+  }
+
+  .outline-toggle svg:first-child {
+    color: var(--primary);
+  }
+
+  .outline-toggle svg:last-child {
+    margin-left: auto;
+  }
+
+  .outline-toggle[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+  }
+
+  .outline-toggle[aria-expanded="false"] + .course-outline,
+  .course-outline h2 {
+    display: none;
+  }
+
+  .course-outline {
+    max-height: 55svh;
+  }
+
+  .outline-module:first-of-type {
+    border-top: 0;
+  }
+
+  .learning-heading .learning-progress {
+    width: 100%;
+  }
+}

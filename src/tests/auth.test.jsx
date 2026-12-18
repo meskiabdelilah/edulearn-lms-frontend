@@ -7,6 +7,38 @@ import { SESSION_KEY } from "../app/store";
 
 afterEach(resetSession);
 
+it("toggles password visibility and keeps the current form while browsing the welcome slides", async () => {
+  const { user } = renderApp("/login");
+  const password = screen.getByLabelText("Password");
+  await user.type(password, "typed value");
+  await user.click(screen.getByRole("button", { name: "Show password" }));
+  expect(password).toHaveAttribute("type", "text");
+  await user.click(screen.getByRole("button", { name: "Hide password" }));
+  expect(password).toHaveAttribute("type", "password");
+  await user.click(screen.getByRole("button", { name: "Previous slide" }));
+  expect(screen.getByRole("heading", { name: "Put your skills to work." })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Next slide" }));
+  expect(screen.getByRole("heading", { name: "Learn at your own pace." })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Find your next course." }));
+  expect(screen.getByRole("heading", { name: "Find your next course." })).toBeInTheDocument();
+  expect(password).toHaveValue("typed value");
+});
+
+it("shows the new account's dashboard after signing out of a protected page", async () => {
+  const learner = account("learner");
+  mockLogin(learner);
+  server.use(
+    http.get(apiUrl("/users"), () => list([])),
+    http.get(apiUrl("/learner/enrollments"), () => list([])),
+  );
+  const { user } = renderApp("/admin/users", account("admin"));
+  await user.click(await screen.findByRole("button", { name: "Logout" }));
+  await screen.findByLabelText("Password");
+  await signIn(user, learner.user.email);
+  expect(await screen.findByRole("heading", { name: "Learner Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByText("No active enrollments.")).toBeInTheDocument();
+});
+
 it("signs in, persists only the JWT and returns to the requested page", async () => {
   const session = account("trainer");
   mockLogin(session);
@@ -64,6 +96,7 @@ it("keeps cached private content out of the next account", async () => {
       return failure("Course not found", 404);
     }),
     http.get(apiUrl("/courses"), () => list([{ ...course, title: "Catalog entry" }])),
+    http.get(apiUrl("/trainer/courses"), () => list([])),
   );
   mockLogin(second);
   const { user } = renderApp("/courses/draft", first);
@@ -71,6 +104,7 @@ it("keeps cached private content out of the next account", async () => {
   await user.click(screen.getByRole("button", { name: "Logout" }));
   await signIn(user, second.user.email);
   expect(await screen.findByRole("heading", { name: "Trainer Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByText("No courses available.")).toBeInTheDocument();
   expect(screen.queryByText(course.title)).toBeNull();
   await user.click(screen.getByRole("link", { name: "Courses", exact: true }));
   await user.click(await screen.findByRole("link", { name: "View Details" }));

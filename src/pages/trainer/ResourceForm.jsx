@@ -42,8 +42,8 @@ export default function ResourceForm({ moduleId, resource, onClose }) {
   }
 
   return (
-    <form onSubmit={submit} className="editor-form">
-      <h4>{resource ? "Edit Resource" : "Add Resource"}</h4>
+    <form onSubmit={submit} className="trainer-form">
+      <h3>{resource ? "Edit Resource" : "Add Resource"}</h3>
       <fieldset disabled={save.isPending}>
         <label className="form-group">
           Resource title <input name="title" value={fields.title} onChange={change} required />
@@ -91,8 +91,10 @@ export default function ResourceForm({ moduleId, resource, onClose }) {
           </label>
         )}
         {save.isError && <p role="alert">{save.error.message}</p>}
-        <button>{save.isPending ? "Saving..." : "Save Resource"}</button>{" "}
-        <button type="button" onClick={onClose}>Cancel</button>
+        <div className="trainer-actions">
+          <button>{save.isPending ? "Saving..." : "Save Resource"}</button>
+          <button type="button" className="secondary" onClick={onClose}>Cancel</button>
+        </div>
       </fieldset>
     </form>
   );

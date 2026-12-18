@@ -1,4 +1,6 @@
 import api from "../api/axiosInstance";
+import { store } from "../app/store";
+import { selectSessionVersion } from "../features/auth/authSelectors";
 
 export const resourceKey = (moduleId) => ["resources", moduleId];
 export const contentKey = (courseId, resourceId) => ["resource-content", courseId, resourceId];
@@ -29,7 +31,9 @@ export async function getResourceContent(id, signal) {
 }
 
 export async function downloadResource(resource) {
+  const version = selectSessionVersion(store.getState());
   const { data } = await api.get(`/resources/${resource._id}/download`, { responseType: "blob" });
+  if (selectSessionVersion(store.getState()) !== version) return;
   const url = URL.createObjectURL(data);
   const link = document.createElement("a");
   link.href = url;

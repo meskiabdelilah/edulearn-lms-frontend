@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router";
+import { ArrowLeft, Check, UserRound } from "lucide-react";
 import { selectUser } from "../../features/auth/authSelectors";
 import { sessionRestored } from "../../features/auth/authSlice";
 import { showNotification } from "../../features/ui/uiSlice";
 import QueryState from "../../components/QueryState";
 import { getUser, saveUser, userKeys } from "../../services/userService";
+import "./users.css";
 
 function UserForm({ user }) {
   const [fields, setFields] = useState({
@@ -51,7 +53,7 @@ function UserForm({ user }) {
 
   return (
     <form onSubmit={submit}>
-      <fieldset disabled={mutation.isPending}>
+      <fieldset className="account-fields" disabled={mutation.isPending}>
         <label className="form-group">
           Full name <input name="fullName" value={fields.fullName} onChange={change} required />
         </label>
@@ -71,9 +73,18 @@ function UserForm({ user }) {
             <option value="admin">Admin</option>
           </select>
         </label>
-        <label><input name="status" type="checkbox" checked={fields.status} onChange={change} disabled={ownAccount} /> Active</label>
+        <label className="account-active">
+          <input name="status" type="checkbox" checked={fields.status} onChange={change} disabled={ownAccount} />
+          Active
+        </label>
         {mutation.isError && <p role="alert">{mutation.error.message}</p>}
-        <button>{mutation.isPending ? "Saving..." : "Save User"}</button>
+        <div className="account-actions">
+          <Link className="button secondary" to="/admin/users">Cancel</Link>
+          <button>
+            <Check size={17} aria-hidden="true" />
+            {mutation.isPending ? "Saving..." : "Save User"}
+          </button>
+        </div>
       </fieldset>
     </form>
   );
@@ -88,10 +99,15 @@ export default function EditUserPage() {
   });
 
   return (
-    <main>
-      <Link to="/admin/users">Back to users</Link>
-      <div className="login-form">
-        <h2>{id ? "Edit User" : "Create User"}</h2>
+    <main className="account-page">
+      <Link className="account-back" to="/admin/users">
+        <ArrowLeft size={17} aria-hidden="true" /> Back to users
+      </Link>
+      <div className="account-form">
+        <h1>
+          <span className="account-avatar"><UserRound size={22} aria-hidden="true" /></span>
+          {id ? "Edit User" : "Create User"}
+        </h1>
         {id && <QueryState query={user} loading="Loading user..." />}
         {(!id || user.isSuccess) && <UserForm key={id ?? "new"} user={user.data} />}
       </div>

@@ -21,7 +21,7 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error.response?.status;
     const state = store.getState();
     const token = selectToken(state);
@@ -34,7 +34,11 @@ api.interceptors.response.use(
     }
 
     if (axios.isCancel(error)) return Promise.reject(error);
-    let message = error.response?.data?.message;
+    let body = error.response?.data;
+    if (body instanceof Blob && body.type.includes("json")) {
+      body = await body.text().then(JSON.parse).catch(() => null);
+    }
+    let message = body?.message;
     if (!message && status === 403) message = "Access denied.";
     if (!message && status === 404) message = "Not found.";
     if (!message && !status) message = "Unable to reach the server. Please try again.";

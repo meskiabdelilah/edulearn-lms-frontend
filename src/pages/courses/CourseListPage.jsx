@@ -1,72 +1,81 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router";
-import { courseDetailOptions, courseKeys, getCourses } from "../../services/courseService";
-import QueryState from "../../components/QueryState";
-import Pagination from "../../components/Pagination";
+import { Search, X } from "lucide-react";
+import CourseGrid from "./CourseGrid";
 
 const titles = { public: "Courses", admin: "Manage Courses", trainer: "My Courses" };
 
 export default function CourseListPage({ type = "public" }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [keyword, setKeyword] = useState("");
+  const [category, setCategory] = useState("");
+  const [level, setLevel] = useState("");
+  const [filters, setFilters] = useState({});
   const [status, setStatus] = useState("");
-  const params = { page, keyword: keyword || undefined, status: status || undefined };
-  const client = useQueryClient();
-  const courses = useQuery({
-    queryKey: courseKeys.list(type, params),
-    queryFn: ({ signal }) => getCourses(type, params, signal),
-  });
 
   function applySearch(event) {
     event.preventDefault();
-    setKeyword(search.trim());
+    setFilters({
+      keyword: search.trim() || undefined,
+      category: category.trim() || undefined,
+      level: level || undefined,
+    });
+    setPage(1);
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setCategory("");
+    setLevel("");
+    setStatus("");
+    setFilters({});
     setPage(1);
   }
 
   return (
     <main>
-      <h2>{titles[type]}</h2>
+      <div className="catalog-heading">
+        <h1>{titles[type]}</h1>
+        {(status || filters.keyword || filters.category || filters.level) && (
+          <button className="text-button" onClick={clearFilters}><X size={16} /> Clear filters</button>
+        )}
+      </div>
       {type !== "trainer" && (
-        <form onSubmit={applySearch} className="list-controls">
-          <label>Search courses <input value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-          <button>Search</button>
+        <form onSubmit={applySearch} className={`directory-filters ${type}-filters`}>
+          <label className="directory-search">
+            Search courses
+            <span>
+              <Search size={18} />
+              <input type="search" placeholder="Search by keyword" value={search} onChange={(event) => setSearch(event.target.value)} />
+            </span>
+          </label>
+          <label>
+            Category
+            <input placeholder="All categories" value={category} onChange={(event) => setCategory(event.target.value)} />
+          </label>
+          <label>
+            Level
+            <select value={level} onChange={(event) => setLevel(event.target.value)}>
+              <option value="">All levels</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </label>
           {type === "admin" && (
             <label>
-              Status{" "}
+              Status
               <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
-                <option value="">All</option>
+                <option value="">All statuses</option>
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
                 <option value="archived">Archived</option>
               </select>
             </label>
           )}
+          <button>Search</button>
         </form>
       )}
-      <QueryState query={courses} loading="Loading courses..." />
-      {courses.isSuccess && (
-        <>
-          {courses.data.data.length === 0 && <p>No courses available.</p>}
-          <div className="course-list">
-            {courses.data.data.map((course) => {
-              const prefetch = () => client.prefetchQuery(courseDetailOptions(course._id));
-              return (
-                <article key={course._id} className="course-card">
-                  <h3>{course.title}</h3>
-                  <p>{course.description}</p>
-                  {type !== "public" && <p>Status: {course.status}</p>}
-                  <Link to={`/courses/${course._id}`} onFocus={prefetch} onMouseEnter={prefetch}>
-                    View Details
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-          <Pagination page={page} totalPages={courses.data.totalPages ?? 1} onChange={setPage} />
-        </>
-      )}
+      <CourseGrid type={type} filters={{ ...filters, status: status || undefined }} page={page} onPageChange={setPage} />
     </main>
   );
 }

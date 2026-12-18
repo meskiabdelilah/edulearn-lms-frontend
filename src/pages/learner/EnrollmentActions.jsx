@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, BookOpenCheck } from "lucide-react";
 import { Link } from "react-router";
 import { changeEnrollment, enrollmentKeys, getEnrollment } from "../../services/enrollmentService";
 import { progressKey } from "../../services/progressService";
 import QueryState from "../../components/QueryState";
+import "./learner.css";
 
 export default function EnrollmentActions({ id }) {
   const client = useQueryClient();
@@ -31,11 +33,18 @@ export default function EnrollmentActions({ id }) {
   let label = enrolled ? "Cancel Enrollment" : "Enroll";
   if (mutation.isPending) label = "Please wait...";
   return (
-    <section>
-      {enrolled && !mutation.isPending && <p><Link to={`/learner/courses/${id}`}>Continue Learning</Link></p>}
+    <section className="enrollment-actions">
+      {enrolled && !mutation.isPending && (
+        <Link className="button" to={`/learner/courses/${id}`}>
+          Continue Learning <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      )}
+      <button className={enrolled ? "ghost cancel-enrollment" : undefined}
+        type="button" disabled={mutation.isPending} onClick={() => mutation.mutate(enrolled)}>
+        {!enrolled && <BookOpenCheck size={18} aria-hidden="true" />} {label}
+      </button>
       {mutation.isError && <p role="alert">{mutation.error.message}</p>}
       {mutation.isSuccess && <p role="status">{enrolled ? "Enrollment active." : "Enrollment cancelled."}</p>}
-      <button type="button" disabled={mutation.isPending} onClick={() => mutation.mutate(enrolled)}>{label}</button>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import CourseForm from "../../components/CourseForm";
 import CourseStatusActions from "../../components/CourseStatusActions";
 import { courseKeys, updateCourse } from "../../services/courseService";
@@ -20,11 +21,13 @@ export default function EditCoursePage() {
   });
 
   return (
-    <main>
-      <Link to={`/courses/${id}`}>Back to course</Link>
-      <Link to={`/courses/${id}/content`}>Manage Content</Link>
-      <div className="login-form">
-        <h2>Edit Course</h2>
+    <main className="course-editor-page">
+      <nav className="editor-links" aria-label="Course management">
+        <Link to={`/courses/${id}`}><ArrowLeft size={17} /> Back to course</Link>
+        <Link to={`/courses/${id}/content`}><BookOpen size={17} /> Manage Content</Link>
+      </nav>
+      <div className="course-editor">
+        <h1>Edit Course</h1>
         <CourseForm course={course} submitLabel="Save Changes" mutation={mutation} disabled={savingCourse} />
         {mutation.isSuccess && <p role="status">Course updated.</p>}
         <CourseStatusActions course={course} />

@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { Link, Navigate, useParams } from "react-router";
+import { ArrowLeft, ArrowRight, BookOpen, ChartNoAxesColumnIncreasing, Pencil, Users } from "lucide-react";
 import { courseDetailOptions } from "../../services/courseService";
+import CourseCover from "../../components/CourseCover";
 import CourseStatusActions from "../../components/CourseStatusActions";
 import QueryState from "../../components/QueryState";
 import EnrollmentActions from "../learner/EnrollmentActions";
 import { selectToken, selectUser } from "../../features/auth/authSelectors";
 import { canManageCourse, getAccountId } from "../../utils/coursePermissions";
+import "./courses.css";
 
 export default function CourseDetailsPage() {
   const { id } = useParams();
@@ -21,24 +24,34 @@ export default function CourseDetailsPage() {
   const course = query.data;
   return (
     <main>
-      <div className="course-details">
-        <Link to="/courses">Back to courses</Link>
-        <h2>{course.title}</h2>
-        <p>{course.description}</p>
-        <p>Category: {course.category}</p>
-        <p>Level: {course.level}</p>
+      <Link className="course-back" to="/courses"><ArrowLeft size={17} /> Back to courses</Link>
+      <article className="course-details">
+        <div>
+          <div className="course-meta">
+            <span>{course.category}</span>
+            {course.level && <span><ChartNoAxesColumnIncreasing size={18} /> {course.level}</span>}
+          </div>
+          <h1>{course.title}</h1>
+          <p className="course-description">{course.description}</p>
+          {!user && (
+            <Link className="button sign-in-to-enroll" to="/login" state={{ from: `/courses/${id}` }}>
+              Sign in to enroll <ArrowRight size={18} />
+            </Link>
+          )}
+          {user?.role === "learner" && <EnrollmentActions key={id} id={id} />}
+        </div>
+        <CourseCover course={course} />
         {canManageCourse(user, getAccountId(token), course) && (
-          <>
+          <div className="course-management">
             <nav className="list-controls" aria-label="Course management">
-              <Link to={`/courses/${id}/edit`}>Edit Course</Link>
-              <Link to={`/courses/${id}/content`}>Manage Content</Link>
-              <Link to={`/courses/${id}/learners`}>Learner Progress</Link>
+              <Link className="button" to={`/courses/${id}/content`}><BookOpen size={17} /> Manage Content</Link>
+              <Link className="button secondary" to={`/courses/${id}/edit`}><Pencil size={16} /> Edit Course</Link>
+              <Link className="button secondary" to={`/courses/${id}/learners`}><Users size={17} /> Learner Progress</Link>
             </nav>
             <CourseStatusActions course={course} />
-          </>
+          </div>
         )}
-        {user?.role === "learner" && <EnrollmentActions key={id} id={id} />}
-      </div>
+      </article>
     </main>
   );
 }

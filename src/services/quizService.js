@@ -13,3 +13,12 @@ export async function submitQuiz(moduleId, answers) {
   const { data } = await api.post(`${quizPath(moduleId)}/answer`, { answers });
   return data.data;
 }
+
+export async function saveQuiz(moduleId, fields, existing) {
+  if (existing) {
+    const { data } = await api.patch(`${quizPath(moduleId)}/update`, fields);
+    return data.data;
+  }
+  const { data } = await api.post(quizPath(moduleId), fields);
+  return data.data;
+}

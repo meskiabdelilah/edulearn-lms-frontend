@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router";
+import { selectUser } from "../../features/auth/authSelectors";
 import CourseForm from "../../components/CourseForm";
 import { showNotification } from "../../features/ui/uiSlice";
 import { courseKeys, createCourse } from "../../services/courseService";
@@ -9,6 +11,7 @@ export default function CreateCoursePage() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const user = useSelector(selectUser);
   const mutation = useMutation({
     mutationFn: createCourse,
     onSuccess: (course) => {
@@ -18,9 +21,10 @@ export default function CreateCoursePage() {
   });
 
   return (
-    <main>
-      <div className="login-form">
-        <h2>Create Course</h2>
+    <main className="course-editor-page">
+      <Link className="course-back" to={`/${user.role}/courses`}><ArrowLeft size={17} /> Back to courses</Link>
+      <div className="course-editor">
+        <h1>Create Course</h1>
         <CourseForm
           submitLabel="Create Course"
           mutation={mutation}

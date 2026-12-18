@@ -23,12 +23,12 @@ export default function SessionGate({ children }) {
   }, [token, user, attempt, dispatch]);
 
   if (!token || user) return children;
-  if (!error) return <main><p role="status">Restoring session...</p></main>;
+  if (!error) return <main className="query-state"><p role="status">Restoring session...</p></main>;
   return (
-    <main>
+    <main className="query-state">
       <p role="alert">{error}</p>
       <button onClick={() => { setError(""); setAttempt(attempt + 1); }}>Retry</button>
-      <button onClick={() => dispatch(signedOut())}>Logout</button>
+      <button className="text-button" onClick={() => dispatch(signedOut("manual"))}>Logout</button>
     </main>
   );
 }

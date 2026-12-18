@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, RotateCcw } from "lucide-react";
 import QueryState from "../../components/QueryState";
 import { refreshProgress } from "../../services/progressService";
 import { getQuiz, quizKey, submitQuiz } from "../../services/quizService";
@@ -28,18 +29,22 @@ export default function LearningQuiz({ courseId, moduleId }) {
   }
 
   return (
-    <form className="course-card" onSubmit={submit}>
-      <h3>{quiz.data.title}</h3>
-      <p>Passing score: {quiz.data.passingScore}%</p>
+    <form className="reader-quiz" onSubmit={submit}>
+      <span className="lesson-type">{quiz.data.required ? "Required quiz" : "Quiz"}</span>
+      <h2>{quiz.data.title}</h2>
+      <p className="quiz-threshold">Passing score: {quiz.data.passingScore}%</p>
       <fieldset disabled={attempt.isPending}>
-        {quiz.data.questions.map((question) => (
-          <fieldset key={question._id}>
-            <legend>{question.question}</legend>
+        {quiz.data.questions.map((question, number) => (
+          <fieldset key={question._id} className="reader-question">
+            <legend><span aria-hidden="true">{number + 1}</span> {question.question}</legend>
             {question.options.map((option, index) => (
               <label key={index} className="quiz-option">
                 <input type="radio" name={question._id} checked={answers[question._id] === index}
-                  onChange={() => setAnswers((current) => ({ ...current, [question._id]: index }))} required />
-                {" "}{option}
+                  onChange={() => {
+                    attempt.reset();
+                    setAnswers((current) => ({ ...current, [question._id]: index }));
+                  }} required />
+                <span>{option}</span>
               </label>
             ))}
           </fieldset>
@@ -47,7 +52,14 @@ export default function LearningQuiz({ courseId, moduleId }) {
         <button>{attempt.isPending ? "Submitting..." : "Submit Quiz"}</button>
       </fieldset>
       {attempt.isError && <p role="alert">{attempt.error.message}</p>}
-      {attempt.isSuccess && <p role="status">{attempt.data.passed ? "Passed" : "Try again"} · {attempt.data.score}%</p>}
+      {attempt.isSuccess && (
+        <p role="status" className={attempt.data.passed ? "quiz-result passed" : "quiz-result"}>
+          {attempt.data.passed
+            ? <CheckCircle2 size={18} aria-hidden="true" />
+            : <RotateCcw size={18} aria-hidden="true" />}
+          {attempt.data.passed ? "Passed" : "Try again"} · {attempt.data.score}%
+        </p>
+      )}
     </form>
   );
 }

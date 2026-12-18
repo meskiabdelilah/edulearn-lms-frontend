@@ -25,8 +25,8 @@ export default function ModuleForm({ courseId, module, onClose }) {
   }
 
   return (
-    <form onSubmit={submit} className="editor-form">
-      <h3>{module ? "Edit Module" : "Add Module"}</h3>
+    <form onSubmit={submit} className="trainer-form">
+      <h2>{module ? "Edit Module" : "Add Module"}</h2>
       <fieldset disabled={save.isPending}>
         <label className="form-group">Module title <input name="title" value={fields.title} onChange={change} required /></label>
         <label className="form-group">Description <textarea name="description" value={fields.description} onChange={change} /></label>
@@ -34,8 +34,10 @@ export default function ModuleForm({ courseId, module, onClose }) {
           Order <input name="order" type="number" min="1" step="1" value={fields.order} onChange={change} required />
         </label>
         {save.isError && <p role="alert">{save.error.message}</p>}
-        <button>{save.isPending ? "Saving..." : "Save Module"}</button>{" "}
-        <button type="button" onClick={onClose}>Cancel</button>
+        <div className="trainer-actions">
+          <button>{save.isPending ? "Saving..." : "Save Module"}</button>
+          <button type="button" className="secondary" onClick={onClose}>Cancel</button>
+        </div>
       </fieldset>
     </form>
   );

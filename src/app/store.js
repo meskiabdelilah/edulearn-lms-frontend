@@ -17,7 +17,7 @@ let storedToken = readToken();
 
 export const store = configureStore({
   reducer: { auth, ui },
-  preloadedState: { auth: { token: storedToken, user: null, version: 0 } },
+  preloadedState: { auth: { token: storedToken, user: null, version: 0, manualLogout: false } },
   devTools: import.meta.env.DEV && import.meta.env.MODE !== "test" && {
     stateSanitizer: (state) => ({ ...state, auth: { ...state.auth, token: undefined } }),
     actionSanitizer: (action) => {

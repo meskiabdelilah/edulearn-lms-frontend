@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = { token: null, user: null, version: 0 };
+const initialState = { token: null, user: null, version: 0, manualLogout: false };
 
 const authSlice = createSlice({
   name: "auth",
@@ -12,10 +12,11 @@ const authSlice = createSlice({
     signedIn(state, action) {
       state.token = action.payload.token;
       state.user = action.payload.user;
+      state.manualLogout = false;
       state.version += 1;
     },
-    signedOut(state) {
-      return { ...initialState, version: state.version + 1 };
+    signedOut(state, action) {
+      return { ...initialState, version: state.version + 1, manualLogout: action.payload === "manual" };
     },
   },
 });

@@ -1,12 +1,3 @@
-const Footer = () => {
-  return (
-    <footer className="footer">
-      <p>
-        &copy; {new Date().getFullYear()} EduLearn LMS.
-        All rights reserved.
-      </p>
-    </footer>
-  );
-};
-
-export default Footer;
+export default function Footer() {
+  return <footer className="footer">© {new Date().getFullYear()} EduLearn. All rights reserved.</footer>;
+}

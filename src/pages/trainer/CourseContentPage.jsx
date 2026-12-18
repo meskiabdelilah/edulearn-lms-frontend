@@ -1,11 +1,44 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router";
+import { ArrowLeft, BookOpen, ChevronDown, File, FileText, Folder, Link2, Pencil, Plus, Video } from "lucide-react";
+import ResourceDownload from "../../components/ResourceDownload";
+import QuizPanel from "./QuizPanel";
 import QueryState from "../../components/QueryState";
 import { getModules, moduleKey } from "../../services/moduleService";
 import { getResources, resourceKey } from "../../services/resourceService";
 import ModuleForm from "./ModuleForm";
 import ResourceForm from "./ResourceForm";
+import "./trainer.css";
+
+const resourceIcons = { pdf: File, text: FileText, video: Video, link: Link2 };
+
+function ResourceRow({ resource, moduleId, editing, setEditing }) {
+  const Icon = resourceIcons[resource.type] ?? File;
+  if (editing === resource._id) {
+    return (
+      <li>
+        <ResourceForm moduleId={moduleId} resource={resource} onClose={() => setEditing(null)} />
+      </li>
+    );
+  }
+  return (
+    <li>
+      <span className="resource-label">
+        <Icon size={17} aria-hidden="true" />
+        {resource.order}. {resource.title} ({resource.type})
+      </span>
+      <div className="trainer-actions">
+        <button type="button" className="secondary" disabled={Boolean(editing)} onClick={() => setEditing(resource._id)}>
+          <Pencil size={15} aria-hidden="true" /> Edit Resource
+        </button>
+        {!resource.url && ["pdf", "video"].includes(resource.type) && (
+          <ResourceDownload resource={resource} />
+        )}
+      </div>
+    </li>
+  );
+}
 
 function ModuleResources({ moduleId }) {
   const [editing, setEditing] = useState(null);
@@ -15,22 +48,23 @@ function ModuleResources({ moduleId }) {
   });
 
   return (
-    <section>
+    <section className="module-panel">
       <QueryState query={resources} loading="Loading resources..." />
       {resources.isSuccess && (
         <>
           {resources.data.length === 0 && <p>No resources yet.</p>}
-          <ul>
+          <ul className="resource-rows">
             {resources.data.map((resource) => (
-              <li key={resource._id}>
-                {resource.order}. {resource.title} ({resource.type}){" "}
-                <button type="button" onClick={() => setEditing(resource)}>Edit Resource</button>
-              </li>
+              <ResourceRow key={resource._id} resource={resource} moduleId={moduleId}
+                editing={editing} setEditing={setEditing} />
             ))}
           </ul>
-          <button type="button" onClick={() => setEditing("new")}>Add Resource</button>
-          {editing && <ResourceForm key={editing._id ?? "new"} moduleId={moduleId}
-            resource={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+          {!editing && (
+            <button type="button" className="secondary" onClick={() => setEditing("new")}>
+              <Plus size={17} aria-hidden="true" /> Add Resource
+            </button>
+          )}
+          {editing === "new" && <ResourceForm moduleId={moduleId} onClose={() => setEditing(null)} />}
         </>
       )}
     </section>
@@ -41,7 +75,10 @@ function ResourcePanel({ moduleId }) {
   const [open, setOpen] = useState(false);
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Resources</summary>
+      <summary>
+        <Folder size={18} aria-hidden="true" /> Resources
+        <ChevronDown size={17} aria-hidden="true" />
+      </summary>
       {open && <ModuleResources moduleId={moduleId} />}
     </details>
   );
@@ -56,23 +93,43 @@ export default function CourseContentPage() {
   });
 
   return (
-    <main>
-      <Link to={`/courses/${course._id}`}>Back to course</Link>
-      <h2>Content for {course.title}</h2>
+    <main className="trainer-page">
+      <Link className="trainer-back" to={`/courses/${course._id}`}>
+        <ArrowLeft size={17} aria-hidden="true" /> Back to course
+      </Link>
+      <div className="trainer-title">
+        <h1>Content for {course.title}</h1>
+        {modules.isSuccess && (
+          <button type="button" disabled={Boolean(editing)} onClick={() => setEditing("new")}>
+            <Plus size={18} aria-hidden="true" /> Add Module
+          </button>
+        )}
+      </div>
       <QueryState query={modules} loading="Loading modules..." />
       {modules.isSuccess && (
         <>
-          <button type="button" onClick={() => setEditing("new")}>Add Module</button>
-          {modules.data.length === 0 && <p>No modules yet.</p>}
-          {editing && <ModuleForm key={editing._id ?? "new"} courseId={course._id}
-            module={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
-          <div className="course-list">
+          {editing === "new" && <ModuleForm courseId={course._id} onClose={() => setEditing(null)} />}
+          {modules.data.length === 0 && !editing && (
+            <p className="trainer-empty"><BookOpen size={28} aria-hidden="true" /> No modules yet.</p>
+          )}
+          <div className="trainer-modules">
             {modules.data.map((module) => (
-              <article className="course-card" key={module._id}>
-                <h3>{module.order}. {module.title}</h3>
-                <p>{module.description}</p>
-                <button type="button" onClick={() => setEditing(module)}>Edit Module</button>
+              <article className="trainer-module" key={module._id}>
+                <div className="module-title">
+                  <span className="trainer-icon"><BookOpen size={21} aria-hidden="true" /></span>
+                  <div>
+                    <h2>{module.order}. {module.title}</h2>
+                    {module.description && <p>{module.description}</p>}
+                  </div>
+                  <button type="button" className="secondary" disabled={Boolean(editing)} onClick={() => setEditing(module._id)}>
+                    <Pencil size={15} aria-hidden="true" /> Edit Module
+                  </button>
+                </div>
+                {editing === module._id && (
+                  <ModuleForm courseId={course._id} module={module} onClose={() => setEditing(null)} />
+                )}
                 <ResourcePanel moduleId={module._id} />
+                <QuizPanel courseId={course._id} moduleId={module._id} />
               </article>
             ))}
           </div>

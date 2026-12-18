@@ -17,11 +17,11 @@ export default function CourseStatusActions({ course }) {
   });
 
   return (
-    <div>
-      <p>Status: {course.status}</p>
+    <div className="course-status-actions">
+      <p className={`course-status ${course.status}`}>Status: {course.status}</p>
       {mutation.isError && <p role="alert">{mutation.error.message}</p>}
       {course.status !== "archived" && (
-        <button type="button" disabled={savingCourse} onClick={() => mutation.mutate()}>
+        <button className="secondary" type="button" disabled={savingCourse} onClick={() => mutation.mutate()}>
           {mutation.isPending ? "Please wait..." : action === "publish" ? "Publish" : "Unpublish"}
         </button>
       )}
