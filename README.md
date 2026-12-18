@@ -27,12 +27,20 @@ En production, servir le build de Vite et proxifier `/api` vers Express sur la m
 
 | Rôle | Parcours |
 | --- | --- |
-| Visiteur | Catalogue des cours publiés avec recherche et pagination, détail et connexion |
+| Visiteur | Catalogue des cours publiés avec recherche, filtres par catégorie et niveau, et pagination, détail et connexion |
 | Admin | Liste des utilisateurs, recherche et filtres, création, édition, changement de rôle et activation ou désactivation. Liste des cours et édition de leur contenu. |
-| Formateur | Liste de ses cours, brouillons, création, édition, publication et dépublication. Création et édition des modules, ressources texte/liens, liens PDF et vidéo, envoi de PDF/MP4 et suivi des apprenants. |
+| Formateur | Liste de ses cours, brouillons, création, édition, publication et dépublication. Création et édition des modules, ressources texte/liens, liens PDF et vidéo, envoi et téléchargement de PDF/MP4, création et modification des quiz, suivi des apprenants. |
 | Apprenant | Inscription et annulation, liste des cours inscrits, reprise, ressources texte/liens, téléchargement PDF/MP4, complétion, progression et passage des quiz disponibles. L’API décide des modules accessibles. |
 
 Le JWT est conservé dans `sessionStorage` pour restaurer la session après rechargement du même onglet. Le profil est relu via `/auth/me`. Une réponse 401 pour la session active retire le JWT et ouvre la reconnexion sur une route protégée. Une réponse 403 affiche le refus en conservant la session. Le cache est recréé lors d’un changement de session.
+
+## Interface
+
+La page de connexion permet de consulter le catalogue sans compte. Le bouton `Forgot password?` explique comment contacter l’administrateur, car l’API ne propose pas de réinitialisation autonome.
+
+Le tableau de bord présente jusqu’à trois cours. Le bouton `View all` ouvre la liste du rôle connecté. Sur mobile, le bouton `Course outline` permet de consulter le sommaire sans perdre la leçon en cours.
+
+Les couleurs, la typographie et les contrôles communs se trouvent dans `src/index.css`. La navigation et la grille des cours utilisent `src/App.css`. Chaque espace a aussi ses propres styles. DM Sans et les icônes Lucide sont fournis avec le build. Les photos se trouvent dans `public/images/`. Le composant `CourseCover` choisit une illustration selon le titre et la catégorie, avec une photo de livres par défaut.
 
 ## Architecture
 
@@ -58,10 +66,10 @@ Les tests frontend interceptent les appels avec MSW et s’exécutent sans Expre
 
 ## Limites du contrat
 
-- Les endpoints de suppression des utilisateurs, des cours, des modules et des ressources sont absents. Les utilisateurs peuvent être désactivés. Les cours publiés peuvent être remis en brouillon.
+- Les endpoints de suppression des utilisateurs, des cours, des modules et des ressources sont absents. Les utilisateurs peuvent être désactivés. Les cours publiés peuvent être remis en brouillon. Les archives existantes sont consultables, mais l’API ne propose aucune transition vers le statut archivé.
 - La déconnexion efface la session locale. Le backend ne révoque pas le JWT et ne propose pas de renouvellement automatique.
 - Le backend limite les uploads à un fichier PDF ou MP4 de 5 Mio. Le contenu d’un cours dépublié devient indisponible aux apprenants.
-- L’interface de quiz sert au passage des quiz et au déblocage pédagogique. L’édition des quiz et le feedback sont hors du périmètre frontend décrit dans la mission.
+- Le formateur peut modifier les réglages d’un quiz indépendamment de ses questions. Lorsqu’il choisit de modifier les questions, il doit sélectionner les bonnes réponses avant d’enregistrer. La lecture du quiz via l’API masque ces réponses.
 - Les critères des briefs sont repris dans la mission fournie. Les énoncés frontend séparés n’étaient pas disponibles dans les dépôts consultés.
 
-[Audit initial](docs/AUDIT.md) · [Support de soutenance](docs/SOUTENANCE.md)
+[Audit](docs/AUDIT.md) · [Validation et conformité](docs/VALIDATION.md) · [Support de soutenance](docs/SOUTENANCE.md)
